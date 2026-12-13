@@ -357,5 +357,5 @@ Brief: design + copy agreed by Claude (PM) and ChatGPT; implement as given, prev
 - [x] Hero from a real M Hotel video frame (public/hotels/hero-m-hotel.jpg/.webp, 3 candidates in review/)
 - [x] Sections 3–10 rebuilt; FAQ in 4 groups (+5 new questions), FAQ JSON-LD from the groups
 - [x] Contact section: hotels variant (no eyebrows, green button)
-- [ ] 12 hotel logos (official / upscaled) + logos-compare.png
-- [ ] npm run build, push, PR, preview checks (screenshots, 320px, tap targets, Lighthouse a11y ≥ 95)
+- [x] 12 hotel logos (official / upscaled) + logos-compare.png
+- [x] npm run build, push, PR, preview checks (screenshots, 320px, tap targets, Lighthouse a11y ≥ 95)
