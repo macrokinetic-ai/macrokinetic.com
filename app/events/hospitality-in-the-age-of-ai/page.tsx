@@ -3,9 +3,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import UntilEventEnd from "@/components/UntilEventEnd";
-import { WebinarVideo, webinarVideoSchema } from "@/components/WebinarSlot";
+import { WebinarVideo, hasRecording, webinarVideoSchema } from "@/components/WebinarSlot";
 import { breadcrumbSchema } from "@/lib/schema";
-import { webinar } from "@/lib/webinar";
 import { company, hospitalityAiEvent as ev } from "@/lib/content";
 
 const PATH = `/events/${ev.slug}`;
@@ -70,11 +69,11 @@ const endedNote = (
   </p>
 );
 
-// Hero after the event: the ended note, then the highlight video once it is set.
+// Hero after the event: the ended note, then the recording once there is one.
 const endedHero = (
   <div>
     {endedNote}
-    {webinar.highlightVideo && (
+    {hasRecording && (
       <div className="mt-8 max-w-3xl">
         <WebinarVideo />
       </div>
