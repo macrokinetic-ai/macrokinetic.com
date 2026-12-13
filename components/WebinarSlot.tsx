@@ -31,7 +31,7 @@ function FullRecordingLink({ label }: { label: string }) {
       >
         {label} ↗
       </a>
-      <span className="mt-1 block break-all text-[12px] text-faint">{webinar.fullRecordingUrl}</span>
+      <span className="mt-1 block break-all text-[13px] text-muted">{webinar.fullRecordingUrl}</span>
     </p>
   );
 }
