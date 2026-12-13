@@ -20,6 +20,17 @@ module.exports = {
         // Hairline reference token
         hairline: "rgba(17,17,17,0.10)",
         "hairline-strong": "rgba(17,17,17,0.18)",
+        // /hotels only — British hospitality palette
+        ht: {
+          green: "#223D38",
+          "green-dark": "#18302B",
+          lime: "#F7F5F0",
+          sage: "#E7EDE7",
+          brass: "#A68A5B",
+          char: "#303631",
+          muted: "#555C56",
+          stone: "#D8DCD5",
+        },
       },
       borderWidth: {
         // Japanese minimalist hairline grid
@@ -41,6 +52,9 @@ module.exports = {
         ],
         serif: ["ui-serif", "Georgia", "Times New Roman", "serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        // /hotels only (variables set by lib/hotelFonts.ts)
+        hserif: ["var(--font-hotel-serif)", "Georgia", "Times New Roman", "serif"],
+        hsans: ["var(--font-hotel-sans)", "-apple-system", "Helvetica Neue", "Arial", "sans-serif"],
       },
       letterSpacing: {
         editorial: "0.02em",
