@@ -122,7 +122,7 @@ export default function HotelsPage() {
         </div>
         <div className={`${wrap} grid grid-cols-1 items-center gap-10 pb-14 pt-10 md:pt-12 lg:grid-cols-[45fr_55fr] lg:gap-14`}>
           <div>
-            <h1 className="font-hserif text-[33px] leading-[1.2] text-ht-char md:text-[48px] md:leading-[1.15]">
+            <h1 className="font-hserif text-[33px] leading-[1.2] text-ht-char md:text-[46px] md:leading-[1.15] lg:text-[42px] xl:text-[48px]">
               Less time queuing. More time for hospitality.
             </h1>
             <p className={`mt-6 max-w-[34rem] ${body}`}>
@@ -243,7 +243,7 @@ export default function HotelsPage() {
               At M Hotel Singapore, guests register on their phone before arrival, check in at a Trevo Mk2 kiosk and
               collect their key card.
             </p>
-            <div className="mt-8 grid max-w-xl grid-cols-1 gap-6 border-t border-ht-stone pt-8 sm:grid-cols-2">
+            <div className="mt-8 grid max-w-xl grid-cols-1 gap-6 border-t border-ht-stone pt-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
               <p className={body}>
                 <span className="block font-hserif text-[30px] leading-none text-ht-green">{waterloo.value}</span>
                 <span className="mt-3 block">Hotel Waterloo Singapore reports 100% self check-in adoption.</span>
