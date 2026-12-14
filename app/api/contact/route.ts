@@ -37,7 +37,8 @@ function enquiryHtml(
   name: string,
   email: string,
   company: string,
-  message: string
+  message: string,
+  source: string
 ) {
   const esc = (s: string) => s.replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const row = (label: string, value: string) =>
@@ -51,6 +52,7 @@ function enquiryHtml(
     ${row("From", esc(name))}
     ${row("Email", `<a href="mailto:${esc(email)}" style="color:#111">${esc(email)}</a>`)}
     ${row("Company", esc(company))}
+    ${row("Source", esc(source))}
   </table>
   <div style="border-top:1px solid #e5e5e5;padding-top:20px">
     <p style="font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:#999;margin:0 0 12px">Message</p>
@@ -77,9 +79,12 @@ export async function POST(request: NextRequest) {
       company?: string;
       message: string;
       turnstileToken?: string;
+      source?: string;
     };
 
     const { name, email, company = "", message, turnstileToken = "" } = body;
+    // Optional form tag (e.g. "hotels-floating-panel"); plain slug only.
+    const source = /^[a-z0-9-]{1,40}$/.test(body.source ?? "") ? body.source! : "";
 
     if (!name?.trim() || !email?.trim() || !message?.trim()) {
       return NextResponse.json(
@@ -125,14 +130,14 @@ export async function POST(request: NextRequest) {
     });
 
     const from = SMTP_FROM ?? site.enquiryEmail;
-    const subject = `Enquiry from ${name}${company ? ` — ${company}` : ""}`;
+    const subject = `Enquiry from ${name}${company ? ` — ${company}` : ""}${source ? ` [${source}]` : ""}`;
 
     await transporter.sendMail({
       from,
       to: TO,
       replyTo: email,
       subject,
-      html: enquiryHtml(name, email, company, message),
+      html: enquiryHtml(name, email, company, message, source),
     });
 
     await transporter.sendMail({

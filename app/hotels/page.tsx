@@ -4,6 +4,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 import WebinarSlot from "@/components/WebinarSlot";
+import ConsultPanel from "@/components/ConsultPanel";
 import { hotelFontRootCss } from "@/lib/hotelFonts";
 import fs from "fs";
 import path from "path";
@@ -16,6 +17,7 @@ import {
   trevoGuides,
   trevoLogos,
   trevoRelationship,
+  trevoUkNews,
   hotelsFaqGroups,
 } from "@/lib/content";
 
@@ -108,6 +110,7 @@ function pdfMeta(href: string) {
 }
 
 const [waterloo, fullerton] = trevoResults;
+const [newsLead, newsRest] = trevoUkNews.split(/:\s(.+)/);
 
 export default function HotelsPage() {
   const [featured, ...guides] = trevoGuides;
@@ -149,6 +152,15 @@ export default function HotelsPage() {
               className="object-cover"
             />
           </div>
+        </div>
+        {/* UK news line (wording fixed in lib/content.ts) */}
+        <div className={wrap}>
+          <p className="flex items-start gap-3 border-t border-ht-stone py-5 text-[16px] leading-[1.55] md:text-[17px]">
+            <span aria-hidden className="mt-[9px] h-2 w-2 shrink-0 rounded-full bg-ht-brass" />
+            <span>
+              <strong className="font-semibold">{newsLead}:</strong> {newsRest}
+            </span>
+          </p>
         </div>
       </section>
 
@@ -409,6 +421,7 @@ export default function HotelsPage() {
         </div>
       </section>
 
+      <ConsultPanel />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <JsonLd data={breadcrumbSchema([{ name: "Hotels", path: "/hotels" }])} />
     </div>
