@@ -170,10 +170,12 @@ export default function ConsultPanel() {
     });
     mo.observe(document.body, { childList: true });
     window.addEventListener("resize", apply);
+    document.addEventListener("pointerup", apply); // re-check after the toolbar is dragged
     return () => {
       cancelAnimationFrame(raf);
       mo.disconnect();
       window.removeEventListener("resize", apply);
+      document.removeEventListener("pointerup", apply);
       reset();
     };
   }, [visible, desktop, expanded]);
