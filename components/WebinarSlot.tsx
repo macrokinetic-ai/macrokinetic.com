@@ -154,7 +154,25 @@ function RegistrationBanner() {
   );
 }
 
+/** One-line strip once the full recording is live and there is no highlight clip. */
+function RecordingStrip() {
+  return (
+    <aside aria-label="Webinar recording" className="border-b border-ht-stone py-3 text-[15px] leading-snug text-ht-char md:text-[16px]">
+      {ev.shortTitle} – our 10 December webinar is now available to watch.{" "}
+      <a
+        href={webinar.fullRecordingUrl as string}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-[44px] items-center font-semibold text-ht-green underline underline-offset-4 hover:text-ht-char md:min-h-0"
+      >
+        Watch the recording<span className="sr-only"> (opens YouTube in a new tab)</span>
+      </a>
+    </aside>
+  );
+}
+
 function AfterEvent() {
+  if (webinar.fullRecordingUrl && !webinar.highlightVideo) return <RecordingStrip />;
   if (!hasRecording) {
     return (
       <aside aria-label="Webinar" className={box}>

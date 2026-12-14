@@ -469,7 +469,8 @@ export const nav = [
   { label: "References", href: "/references" },
 ] as const;
 
-export type FaqSection = { heading: string; items: { q: string; a: string }[] };
+export type FaqItem = { q: string; a: string };
+export type FaqSection = { heading: string; items: FaqItem[] };
 
 // Bump both fields whenever FAQ content changes. Leave untouched for unrelated site edits.
 // Format: date = YYYY-MM-DD, id = v<YYYY>.<MM>.<DD>-<revision> (increment revision if
@@ -760,6 +761,106 @@ export const trevoGuides: { title: string; text: string; href: string }[] = [
   { title: "Boutique and independent hotels", text: "From 50 rooms to five-star.", href: "/downloads/trevo/trevo-for-boutique-hotels.pdf" },
   { title: "Members' clubs", text: "Discreet check-in that suits your interior.", href: "/downloads/trevo/trevo-for-members-clubs.pdf" },
   { title: "Serviced apartments", text: "Check-in starts before the guest arrives.", href: "/downloads/trevo/trevo-for-serviced-apartments.pdf" },
+];
+
+// ── /hotels British redesign (Dec 2026): copy agreed by Claude (PM) + ChatGPT ──
+// Rules: UK English, sentence case, never "exclusive", no phone numbers.
+// The relationship sentence is used once prominently and once in the UK
+// partner section only.
+export const trevoRelationship =
+  "MacroKinetic is Trevo's authorised partner for the UK and Europe, providing sales, installation and local support from London.";
+
+// Hotel logos from slide 4 of the Trevo deck (Aug 2026), shown in original
+// colours. Official/Wikimedia files where they match the deck, otherwise 4x
+// Real-ESRGAN upscales of the deck image (sources: hotel-logos-src/SOURCES.md).
+// height = desktop display height in px (36–44), balanced optically.
+// tile = logo is white-only (as in the deck) and sits on a charcoal tile.
+export const trevoLogos: { name: string; src: string; w: number; h: number; height: number; tile?: boolean }[] = [
+  { name: "Grand Hyatt", src: "/hotels/logos/grand-hyatt.webp", w: 616, h: 280, height: 40 },
+  { name: "PARKROYAL Collection Pickering, Singapore", src: "/hotels/logos/parkroyal-collection.svg", w: 483, h: 240, height: 42 },
+  { name: "Pan Pacific Hotels Group", src: "/hotels/logos/pan-pacific.svg", w: 686, h: 240, height: 36 },
+  { name: "The Fullerton Hotel Singapore", src: "/hotels/logos/fullerton.svg", w: 506, h: 240, height: 44 },
+  { name: "Goodwood Park Hotel Singapore", src: "/hotels/logos/goodwood-park.webp", w: 637, h: 400, height: 44 },
+  { name: "Amara Singapore", src: "/hotels/logos/amara.webp", w: 572, h: 263, height: 40 },
+  { name: "Hard Rock Hotel", src: "/hotels/logos/hard-rock-hotel.webp", w: 693, h: 400, height: 32, tile: true },
+  { name: "Solaire Resort & Casino", src: "/hotels/logos/solaire.webp", w: 632, h: 400, height: 44 },
+  { name: "Furama International", src: "/hotels/logos/furama.webp", w: 724, h: 218, height: 36 },
+  { name: "M Hotel Singapore City Centre", src: "/hotels/logos/m-hotel.webp", w: 608, h: 400, height: 44 },
+  { name: "Grand Prince Hotel Osaka Bay", src: "/hotels/logos/grand-prince-osaka-bay.webp", w: 1308, h: 300, height: 36 },
+  { name: "Park Regis", src: "/hotels/logos/park-regis.webp", w: 400, h: 400, height: 44 },
+];
+
+// The existing Trevo FAQ, plus five questions, in four groups for /hotels.
+// /faq keeps the original single list.
+const trevoFaqItems = faqs.find((f) => f.heading.startsWith("Trevo"))?.items ?? [];
+const fq = (start: string) => {
+  const item = trevoFaqItems.find((i) => i.q.startsWith(start));
+  if (!item) throw new Error(`hotels FAQ: missing question "${start}"`);
+  return item;
+};
+
+const hotelsNewFaqs = {
+  roi: {
+    q: "What return on investment can a hotel expect?",
+    a: "A 200-room hotel with 75% occupancy and an average three-night stay would see around 50 arrivals a day. If 40% use self check-in, saving four minutes of reception time each, this represents approximately 487 staff hours a year, equivalent to about £7,300 at an assumed fully loaded staffing cost of £15 an hour. This is illustrative, not a guaranteed saving. The greater value is shorter queues at peak times and more staff time for guests. We can work through your hotel's own figures with you.",
+  },
+  support: {
+    q: "Who supports the system after installation?",
+    a: "MacroKinetic provides first-line local support from London and is your point of contact for day-to-day assistance. Trevo provides the underlying technology, ongoing software updates and engineering support. The platform continues to be developed after installation, rather than staying as it was on the day it was bought.",
+  },
+  timing: {
+    q: "How long does it take from order to go-live?",
+    a: "A software-only implementation, such as mobile or online check-in, typically takes two to four weeks. A deployment with kiosks generally takes around 11 weeks: about eight weeks for shipment and preparation, one week for installation and testing, one week for staff training and one week of go-live support. Timings depend on equipment availability and system integrations, and we agree a schedule with your team.",
+  },
+  risks: {
+    q: "What are the main risks when introducing self check-in?",
+    a: "The most important factor is the support of your reception team. If staff see self check-in as a threat to their roles, or do not introduce it to guests, adoption stays low. We train your team to use it as a way of reducing queues, not replacing staff. We also check compatibility with your property management system and your door-lock and key-card systems before implementation.",
+  },
+  data: {
+    q: "How is guest data protected?",
+    a: "Guest data is encrypted in transit and at rest. Trevo holds ISO 27001 certification and provides dedicated cloud environments for UK deployments, designed to support UK GDPR requirements. Each guest's record is isolated, with access subject to strict security controls. According to Trevo's CEO, Maxim Tint, these controls mean that even he cannot open an individual guest's record. We are happy to go through the security set-up with your IT and data protection teams.",
+  },
+};
+
+export const hotelsFaqGroups: { heading: string; items: FaqItem[] }[] = [
+  {
+    heading: "About Trevo and MacroKinetic",
+    items: [
+      fq("Who is MacroKinetic"),
+      fq("Is MacroKinetic the manufacturer"),
+      fq("Can MacroKinetic supply and install"),
+      fq("Is Trevo new"),
+      fq("What results do hotels see"),
+      hotelsNewFaqs.roi,
+    ],
+  },
+  {
+    heading: "Guests and reception",
+    items: [
+      fq("Does Trevo replace our reception team"),
+      fq("Do guests have to use a kiosk"),
+      fq("What if a guest's room is not ready"),
+      hotelsNewFaqs.risks,
+    ],
+  },
+  {
+    heading: "Equipment and integration",
+    items: [
+      fq("We have limited space"),
+      fq("Does Trevo suit smaller hotels"),
+      fq("Will Trevo work with our existing PMS"),
+    ],
+  },
+  {
+    heading: "Security, installation and support",
+    items: [
+      hotelsNewFaqs.data,
+      fq("Can Trevo support UK guest-registration"),
+      hotelsNewFaqs.timing,
+      hotelsNewFaqs.support,
+      fq("How do we get started"),
+    ],
+  },
 ];
 
 // ── PonyABC / Education (/education) ───────────────────────────────────────

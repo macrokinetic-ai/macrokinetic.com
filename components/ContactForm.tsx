@@ -11,13 +11,27 @@ const SITE_KEY =
 const inputBase =
   "w-full rounded-lg border-hair border-hairline bg-canvas px-4 py-3 text-[14px] text-ink placeholder:text-faint focus:border-ink focus:outline-none transition-colors";
 
+// /hotels uses its own quieter style: sentence-case labels, green square-ish button.
+const labelDefault = "mb-1.5 block text-[11px] uppercase tracking-tracked text-faint";
+const labelHotels = "mb-1.5 block text-[15px] font-semibold text-ht-char";
+const buttonDefault =
+  "inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[13px] font-medium tracking-editorial text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40";
+const buttonHotels =
+  "inline-flex min-h-[48px] items-center gap-2 rounded-[3px] bg-ht-green px-6 py-3 text-[16px] font-semibold text-white transition-colors hover:bg-ht-green-dark disabled:cursor-not-allowed disabled:opacity-40";
+
 export default function ContactForm({
   contactEmail,
   submitLabel = "Send Enquiry",
+  hotels = false,
 }: {
   contactEmail: string;
   submitLabel?: string;
+  hotels?: boolean;
 }) {
+  const labelClass = hotels ? labelHotels : labelDefault;
+  const inputClass = hotels
+    ? "w-full rounded-[3px] border border-ht-stone bg-white px-4 py-3 text-[16px] text-ht-char placeholder:text-ht-muted focus:border-ht-green focus:outline-none transition-colors"
+    : inputBase;
   const [formState, setFormState] = useState<State>("idle");
   const [apiError, setApiError] = useState("");
   const [token, setToken] = useState("");
@@ -130,7 +144,7 @@ export default function ContactForm({
         <div>
           <label
             htmlFor="cf-name"
-            className="mb-1.5 block text-[11px] uppercase tracking-tracked text-faint"
+            className={labelClass}
           >
             Contact person <span className="text-kinetic">*</span>
           </label>
@@ -144,7 +158,7 @@ export default function ContactForm({
             disabled={isLoading}
             aria-invalid={!!fieldErrors.name}
             aria-describedby={fieldErrors.name ? "cf-name-err" : undefined}
-            className={inputBase}
+            className={inputClass}
           />
           {fieldErrors.name && (
             <p id="cf-name-err" className="mt-1.5 text-[12px] text-kinetic">
@@ -156,7 +170,7 @@ export default function ContactForm({
         <div>
           <label
             htmlFor="cf-email"
-            className="mb-1.5 block text-[11px] uppercase tracking-tracked text-faint"
+            className={labelClass}
           >
             Contact email <span className="text-kinetic">*</span>
           </label>
@@ -170,7 +184,7 @@ export default function ContactForm({
             disabled={isLoading}
             aria-invalid={!!fieldErrors.email}
             aria-describedby={fieldErrors.email ? "cf-email-err" : undefined}
-            className={inputBase}
+            className={inputClass}
           />
           {fieldErrors.email && (
             <p id="cf-email-err" className="mt-1.5 text-[12px] text-kinetic">
@@ -184,7 +198,7 @@ export default function ContactForm({
       <div>
         <label
           htmlFor="cf-company"
-          className="mb-1.5 block text-[11px] uppercase tracking-tracked text-faint"
+          className={labelClass}
         >
           Company name
         </label>
@@ -196,7 +210,7 @@ export default function ContactForm({
           value={fields.company}
           onChange={set("company")}
           disabled={isLoading}
-          className={inputBase}
+          className={inputClass}
         />
       </div>
 
@@ -204,7 +218,7 @@ export default function ContactForm({
       <div>
         <label
           htmlFor="cf-message"
-          className="mb-1.5 block text-[11px] uppercase tracking-tracked text-faint"
+          className={labelClass}
         >
           Questions / Message <span className="text-kinetic">*</span>
         </label>
@@ -217,7 +231,7 @@ export default function ContactForm({
           disabled={isLoading}
           aria-invalid={!!fieldErrors.message}
           aria-describedby={fieldErrors.message ? "cf-msg-err" : undefined}
-          className={`${inputBase} resize-y`}
+          className={`${inputClass} resize-y`}
         />
         {fieldErrors.message && (
           <p id="cf-msg-err" className="mt-1.5 text-[12px] text-kinetic">
@@ -242,7 +256,7 @@ export default function ContactForm({
         </p>
       )}
 
-      <p className="text-[12px] leading-relaxed text-faint">
+      <p className={hotels ? "text-[14px] leading-relaxed text-ht-muted" : "text-[12px] leading-relaxed text-faint"}>
         Name, email and message are required; company is optional. We use your
         details only to reply to your enquiry. See our{" "}
         <a href="/privacy" className="underline underline-offset-2 hover:text-ink">
@@ -255,7 +269,7 @@ export default function ContactForm({
       <button
         type="submit"
         disabled={isLoading}
-        className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[13px] font-medium tracking-editorial text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
+        className={hotels ? buttonHotels : buttonDefault}
       >
         {isLoading ? "Sending…" : <>{submitLabel} <span aria-hidden>→</span></>}
       </button>

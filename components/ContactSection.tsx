@@ -34,7 +34,9 @@ const copy = {
 export default function ContactSection({ email }: { email?: string }) {
   const pathname = usePathname();
   const directEmail = email ?? directEmailFor(pathname);
-  const text = isHotelsPath(pathname) ? copy.hotels : copy.default;
+  const hotels = isHotelsPath(pathname);
+  const text = hotels ? copy.hotels : copy.default;
+  if (hotels) return <HotelsContact directEmail={directEmail} text={text} />;
   return (
     <section id="contact" className="hairline-t bg-paper scroll-mt-20">
       <div className="shell grid grid-cols-1 gap-16 py-20 md:grid-cols-12 md:py-28">
@@ -64,6 +66,30 @@ export default function ContactSection({ email }: { email?: string }) {
         {/* Right — form */}
         <div className="md:col-span-8 md:pl-10 md:hairline-x">
           <ContactForm contactEmail={directEmail} submitLabel={text.submit} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// /hotels: same form, in the page's own type and colours (fonts are set on
+// :root by app/hotels/page.tsx). No eyebrow labels.
+function HotelsContact({ directEmail, text }: { directEmail: string; text: (typeof copy)["hotels"] }) {
+  return (
+    <section id="contact" className="scroll-mt-20 border-t border-ht-stone bg-ht-lime font-hsans text-ht-char">
+      <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-10 px-4 py-14 sm:px-6 md:grid-cols-12 md:gap-16 md:px-10 md:py-[72px]">
+        <div className="md:col-span-5">
+          <h2 className="font-hserif text-[27px] leading-[1.25] text-ht-char md:text-[32px]">{text.heading}</h2>
+          <p className="mt-5 max-w-md text-[17px] leading-[1.65] md:text-[18px]">{text.intro}</p>
+          <p className="mt-8 border-t border-ht-stone pt-6 text-[16px] text-ht-muted">
+            Or email us directly:{" "}
+            <a href={`mailto:${directEmail}`} className="text-ht-green underline underline-offset-4 hover:text-ht-char">
+              {directEmail}
+            </a>
+          </p>
+        </div>
+        <div className="md:col-span-7">
+          <ContactForm contactEmail={directEmail} submitLabel={text.submit} hotels />
         </div>
       </div>
     </section>

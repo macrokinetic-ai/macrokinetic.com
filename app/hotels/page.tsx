@@ -4,24 +4,27 @@ import { breadcrumbSchema } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 import WebinarSlot from "@/components/WebinarSlot";
+import { hotelFontRootCss } from "@/lib/hotelFonts";
 import fs from "fs";
 import path from "path";
 import {
   company,
   trevoModels,
   trevoSteps,
-  trevoExtras,
   trevoIntegrations,
-  trevoStats,
-  trevoJourney,
   trevoResults,
   trevoGuides,
-  trevoHotels,
-  faqs,
+  trevoLogos,
+  trevoRelationship,
+  hotelsFaqGroups,
 } from "@/lib/content";
 
+// /hotels — British hospitality redesign (Dec 2026). Design and copy agreed by
+// Claude (PM) and ChatGPT; fonts and colours are scoped to this page.
+// No eyebrow labels, step numbers, captions, shadows or scroll animations.
+
 const PAGE_URL = `${company.siteUrl}/hotels`;
-const TITLE = "Hotel Self Check-In Kiosks UK | MacroKinetic";
+const TITLE = "Hotel Self Check-in Kiosks UK | Trevo | MacroKinetic";
 const DESCRIPTION =
   "Trevo hotel self check-in kiosks, app-free mobile check-in and AI concierge. UK installation and support from MacroKinetic MediaTech, London.";
 
@@ -38,8 +41,6 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og-hotels.jpg"] },
 };
-
-const trevoFaq = faqs.find((f) => f.heading.startsWith("Trevo"));
 
 const schema = {
   "@context": "https://schema.org",
@@ -66,39 +67,33 @@ const schema = {
       },
       url: PAGE_URL,
     },
-    ...(trevoFaq
-      ? [
-          {
-            "@type": "FAQPage",
-            "@id": `${PAGE_URL}#faq`,
-            mainEntity: trevoFaq.items.map(({ q, a }) => ({
-              "@type": "Question",
-              name: q,
-              acceptedAnswer: { "@type": "Answer", text: a },
-            })),
-          },
-        ]
-      : []),
+    {
+      "@type": "FAQPage",
+      "@id": `${PAGE_URL}#faq`,
+      mainEntity: hotelsFaqGroups
+        .flatMap((g) => g.items)
+        .map(({ q, a }) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+    },
   ],
 };
 
-const btnDark =
-  "rounded-full bg-ink px-6 py-3 text-[13px] font-medium tracking-editorial text-white transition-opacity hover:opacity-85";
-const btnLight =
-  "rounded-full border-hair border-hairline-strong px-6 py-3 text-[13px] font-medium tracking-editorial text-ink transition-colors hover:bg-paper";
-
-function SectionHead({ eyebrow, title, dark = false }: { eyebrow: string; title: string; dark?: boolean }) {
-  return (
-    <>
-      <p className={dark ? "text-[11px] font-medium uppercase tracking-wide2 text-white/50" : "eyebrow"}>{eyebrow}</p>
-      <h2
-        className={`mt-4 max-w-4xl text-3xl font-medium leading-[1.12] tracking-[-0.03em] md:text-[42px] ${dark ? "text-white" : "text-ink"}`}
-      >
-        {title}
-      </h2>
-    </>
-  );
-}
+// ── Shared styles ──────────────────────────────────────────────────────────
+const wrap = "mx-auto w-full max-w-[1200px] px-4 sm:px-6 md:px-10";
+const section = "py-14";
+const h2 = "font-hserif text-[27px] leading-[1.25] text-ht-char md:text-[32px]";
+const h3 = "text-[18px] font-semibold leading-snug text-ht-char md:text-[19px]";
+const body = "text-[16px] leading-[1.65] md:text-[17.5px]";
+const small = "text-[15px] leading-[1.6] text-ht-muted";
+const blockText = "text-[16px] leading-[1.6] text-ht-char md:text-[17px]";
+const btnPrimary =
+  "inline-flex min-h-[48px] items-center justify-center rounded-[3px] bg-ht-green px-6 py-3 text-[16px] font-semibold text-white transition-colors hover:bg-ht-green-dark";
+const btnSecondary =
+  "inline-flex min-h-[48px] items-center justify-center rounded-[3px] border border-ht-green px-6 py-3 text-[16px] font-semibold text-ht-green transition-colors hover:bg-ht-green hover:text-white";
+const textLink = "font-semibold text-ht-green underline underline-offset-4 hover:text-ht-char";
 
 // Real file size and page count, read from the PDFs at build time.
 function pdfMeta(href: string) {
@@ -106,402 +101,316 @@ function pdfMeta(href: string) {
     const buf = fs.readFileSync(path.join(process.cwd(), "public", href));
     const pages = (buf.toString("latin1").match(/\/Type\s*\/Page(?!s)/g) || []).length;
     const mb = (buf.length / 1024 / 1024).toFixed(1);
-    return `PDF · ${pages} pages · ${mb} MB`;
+    return `PDF, ${pages} pages, ${mb} MB`;
   } catch {
     return "PDF";
   }
 }
 
-const coverOf = (href: string) => href.replace("/downloads/trevo/", "/downloads/trevo/covers/").replace(".pdf", ".jpg");
+const [waterloo, fullerton] = trevoResults;
 
 export default function HotelsPage() {
   const [featured, ...guides] = trevoGuides;
-  const [waterloo, fullerton, ...trevoFigures] = trevoResults;
   return (
-    <>
-      {/* 01 Hero */}
-      <section className="bg-canvas pt-28 md:pt-32">
-        <div className="shell pb-12 md:pb-16">
-          {/* 00 Webinar slot: registration, then recording (lib/webinar.ts) */}
+    <div className="bg-white font-hsans text-ht-char">
+      <style dangerouslySetInnerHTML={{ __html: hotelFontRootCss }} />
+
+      {/* 1–2. Webinar strip + hero */}
+      <section className="bg-ht-lime pt-[72px] md:pt-24">
+        <div className={wrap}>
           <WebinarSlot />
-          <p className="eyebrow">Hotels · United Kingdom</p>
-          <h1 className="mt-6 max-w-[900px] text-[40px] font-semibold leading-[1.05] tracking-[-0.045em] text-ink md:text-[64px]">
-            Hotel self check-in kiosks, with local support in London.
-          </h1>
-          <div className="mt-8 max-w-[610px] space-y-4 text-[16px] leading-[1.7] text-muted">
-            <p>
-              Guests arrive early, flights land late, and queues build just
-              when reception is busiest.
+        </div>
+        <div className={`${wrap} grid grid-cols-1 items-center gap-10 pb-14 pt-10 md:pt-12 lg:grid-cols-[45fr_55fr] lg:gap-14`}>
+          <div>
+            <h1 className="font-hserif text-[33px] leading-[1.2] text-ht-char md:text-[46px] md:leading-[1.15] lg:text-[42px] xl:text-[48px]">
+              Less time queuing. More time for hospitality.
+            </h1>
+            <p className={`mt-6 max-w-[34rem] ${body}`}>
+              Trevo hotel self check-in kiosks help reduce pressure on reception at peak times, giving your team more
+              time to look after guests.
             </p>
-            <p>
-              Trevo gives guests the choice to check in before arrival, use a
-              self-service kiosk and collect their room key. Your reception
-              team stays free to help guests who need them.
-            </p>
-            <p>
-              MacroKinetic MediaTech Limited is Trevo&rsquo;s authorised UK and
-              Europe partner, providing sales, installation and local support
-              from London.
-            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href="#contact" className={btnPrimary}>
+                Discuss your hotel
+              </a>
+              <a href="#m-hotel" className={btnSecondary}>
+                See Trevo in action
+              </a>
+            </div>
+            <p className="mt-5 text-[15px] text-ht-muted">Trevo&rsquo;s authorised partner for the UK and Europe.</p>
           </div>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a href="#contact" className={btnDark}>
-              Discuss Trevo for your hotel
-            </a>
-            <a href="#how-it-works" className={btnLight}>
-              See how Trevo works
-            </a>
-          </div>
-          <div className="mt-12 overflow-hidden rounded-xl bg-paper md:mt-16">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-[2px] bg-ht-stone">
             <Image
-              src="/hotels/hero-mk2-lobby.jpg?v=2"
-              alt="Guests checking in on a Trevo Mk2 self check-in kiosk in a hotel lobby"
-              width={1600}
-              height={837}
+              src="/hotels/hero-m-hotel.jpg"
+              alt="A guest checking in on a Trevo Mk2 self check-in kiosk at M Hotel Singapore"
+              fill
               priority
-              sizes="(max-width: 1400px) 100vw, 1400px"
-              className="aspect-[16/11] h-auto w-full object-cover md:aspect-auto"
+              sizes="(max-width: 1024px) 100vw, 640px"
+              className="object-cover"
             />
           </div>
-          <p className="mt-3 text-[11px] text-faint">
-            Illustrative hotel scenes featuring Trevo kiosk models.
+        </div>
+      </section>
+
+      {/* 3. Logos */}
+      <section className={`bg-white ${section}`}>
+        <div className={wrap}>
+          <h2 className={h2}>Used by hotels across eight countries</h2>
+          <p className={`mt-4 max-w-2xl ${body}`}>
+            Trevo technology is used by international hotel brands and independent hotels.
+          </p>
+          <ul className="mt-10 grid grid-cols-2 items-center gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-10">
+            {trevoLogos.map((l) => (
+              <li key={l.name} className="flex h-[52px] items-center justify-center">
+                {/* Plain <img>: small pre-sized webp/SVG files, nothing for next/image to optimise. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={l.src}
+                  alt={l.name}
+                  width={l.w}
+                  height={l.h}
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-auto max-w-full object-contain ${l.tile ? "box-content rounded-[2px] bg-ht-char px-3 py-1.5" : ""}`}
+                  style={{ height: `min(${l.height}px, ${(l.height * 0.85).toFixed(0)}px + 0.4vw)` }}
+                />
+              </li>
+            ))}
+          </ul>
+          <p className={`mt-12 max-w-3xl border-t border-ht-stone pt-8 font-hserif text-[19px] leading-[1.5] md:text-[22px]`}>
+            {trevoRelationship}
           </p>
         </div>
       </section>
 
-      {/* 02 Guest journey */}
-      <section id="how-it-works" className="scroll-mt-28 bg-canvas">
-        <div className="shell grid grid-cols-1 gap-12 py-20 md:py-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-20">
+      {/* 4. Guest experience */}
+      <section className={`bg-ht-sage ${section}`}>
+        <div className={`${wrap} grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16`}>
           <div>
-            <SectionHead eyebrow="The guest journey" title="From arrival to room key." />
-            <ol className="mt-12 border-b border-hairline">
-              {trevoSteps.map((st, i) => (
-                <li key={st.title} className="grid grid-cols-[48px_1fr] gap-4 border-t border-hairline py-6 md:grid-cols-[64px_1fr]">
-                  <span className="font-mono text-[13px] text-macro">0{i + 1}</span>
-                  <div>
-                    <h3 className="text-[17px] font-medium text-ink">{st.title}</h3>
-                    <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{st.text}</p>
-                  </div>
+            <h2 className={h2}>Your team, with more time for guests.</h2>
+            <p className={`mt-5 max-w-xl ${body}`}>
+              Trevo helps reduce queues during busy arrival periods, not replace your reception team. Give guests the
+              choice of self check-in whilst keeping staff available for a personal welcome.
+            </p>
+            <div className="mt-10 grid grid-cols-1 gap-8 border-t border-ht-stone pt-8 sm:grid-cols-2">
+              <div>
+                <h3 className={h3}>Your hotel. Your brand.</h3>
+                <p className={`mt-3 ${blockText}`}>
+                  The guest-facing platform carries your hotel&rsquo;s own branding, from online registration to kiosk
+                  check-in. Guests interact with your hotel, not Trevo.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-hserif text-[40px] leading-none text-ht-green md:text-[44px]">52 languages</h3>
+                <p className={`mt-3 ${blockText}`}>
+                  A welcome in their own language. With 52 supported languages, Trevo makes self check-in easier for
+                  international guests.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <ul className="border-b border-ht-stone">
+              {trevoSteps.map((st) => (
+                <li key={st.title} className="border-t border-ht-stone py-5">
+                  <h3 className={h3}>{st.title}</h3>
+                  <p className={`mt-1.5 ${blockText}`}>{st.text}</p>
                 </li>
               ))}
-            </ol>
-            <dl className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
-              {trevoExtras.map((x) => (
-                <div key={x.title}>
-                  <dt className="text-[14px] font-medium text-ink">{x.title}</dt>
-                  <dd className="mt-1 text-[13px] leading-relaxed text-muted">{x.text}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-10 text-[12px] text-faint">
-              Available steps depend on the kiosk model, hotel systems and agreed
-              configuration. The aim is not to remove the human welcome, but to
-              make routine tasks easier for guests and reception teams.
-            </p>
+            </ul>
           </div>
-          <div className="lg:pt-20">
-            <div className="rounded-xl bg-paper p-6 md:p-8">
-              <video
-                src="/hotels/m-hotel-mk2.mp4"
-                poster="/hotels/m-hotel-mk2-poster.jpg"
-                muted
-                playsInline
-                controls
-                preload="metadata"
-                width={544}
-                height={960}
-                className="mx-auto h-auto w-full max-w-[300px] rounded-lg"
-                aria-label="Trevo at M Hotel: pre-arrival registration on a phone, check-in at a Trevo Mk2 kiosk and key-card collection"
-              />
-              <p className="mx-auto mt-4 max-w-[300px] text-[12px] leading-relaxed text-muted">
-                Real Trevo installation at M Hotel Singapore: pre-arrival
-                registration, kiosk check-in and key collection.
+        </div>
+      </section>
+
+      {/* 5. M Hotel Singapore */}
+      <section id="m-hotel" className={`scroll-mt-24 bg-white ${section}`}>
+        <div className={`${wrap} grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16`}>
+          <video
+            src="/hotels/m-hotel-mk2.mp4"
+            poster="/hotels/m-hotel-mk2-poster.jpg"
+            muted
+            playsInline
+            controls
+            preload="metadata"
+            width={544}
+            height={960}
+            className="mx-auto h-auto w-full max-w-[260px] rounded-[2px] bg-ht-stone"
+            aria-label="Trevo at M Hotel Singapore: pre-arrival registration on a phone, check-in at a Trevo Mk2 kiosk and key-card collection"
+          />
+          <div>
+            <h2 className={h2}>See Trevo in a working hotel.</h2>
+            <p className={`mt-5 max-w-xl ${body}`}>
+              At M Hotel Singapore, guests register on their phone before arrival, check in at a Trevo Mk2 kiosk and
+              collect their key card.
+            </p>
+            <div className="mt-8 grid max-w-xl grid-cols-1 gap-6 border-t border-ht-stone pt-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+              <p className={body}>
+                <span className="block font-hserif text-[30px] leading-none text-ht-green">{waterloo.value}</span>
+                <span className="mt-3 block">Hotel Waterloo Singapore reports 100% self check-in adoption.</span>
+                <span className={`mt-1 block ${small}`}>2026, as featured on CNA.</span>
+              </p>
+              <p className={body}>
+                <span className="block font-hserif text-[30px] leading-none text-ht-green">{fullerton.value}</span>
+                <span className="mt-3 block">
+                  of guests at The Fullerton Hotel Singapore chose mobile check-in on a peak weekend.
+                </span>
+                <span className={`mt-1 block ${small}`}>2024, as cited by the Singapore Tourism Board.</span>
               </p>
             </div>
+            <p className={`mt-6 ${small}`}>Results vary by hotel.</p>
           </div>
         </div>
       </section>
 
-      {/* 03 Proof band */}
-      <section id="track-record" className="scroll-mt-28 bg-ink text-white">
-        <div className="shell py-20 md:py-28">
-          <SectionHead dark eyebrow="Trevo at a glance" title="Proven in Singapore since 2014. Now supported from London." />
-
-          <dl className="mt-14 grid grid-cols-2 border-t border-white/15 lg:grid-cols-4">
-            {trevoStats.map((st, i) => (
-              <div
-                key={st.label}
-                className={`border-white/15 py-8 pr-6 lg:py-10 ${i % 2 === 1 ? "border-l pl-6" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:pl-6" : ""}`}
-              >
-                <dd className="text-[40px] font-semibold leading-none tracking-[-0.05em] tabular-nums md:text-[56px]">{st.value}</dd>
-                <dt className="mt-4 text-[14px] text-white/60">{st.label}</dt>
-              </div>
-            ))}
-          </dl>
-
-          <div className="grid grid-cols-1 border-t border-white/15 md:grid-cols-3">
-            {[waterloo, fullerton].map((r, i) => (
-              <div key={r.label} className={`border-white/15 py-8 md:py-10 md:pr-8 ${i === 1 ? "border-t md:border-l md:border-t-0 md:pl-8" : ""}`}>
-                <p className="text-[11px] font-medium uppercase tracking-wide2 text-white/50">
-                  {i === 0 ? "Hotel Waterloo · Singapore" : "The Fullerton Hotel · Singapore"}
-                </p>
-                <p className="mt-4 text-[36px] font-semibold leading-none tracking-[-0.04em] text-macro tabular-nums">{r.value}</p>
-                <p className="mt-3 text-[15px] font-medium text-white">{r.label}</p>
-                <p className="mt-2 text-[13px] leading-relaxed text-white/55">{r.source}</p>
-              </div>
-            ))}
-            <div className="border-t border-white/15 py-8 md:border-l md:border-t-0 md:py-10 md:pl-8">
-              <p className="text-[11px] font-medium uppercase tracking-wide2 text-white/50">Trevo figures</p>
-              <ul className="mt-4 space-y-5">
-                {trevoFigures.map((r) => (
-                  <li key={r.label}>
-                    <p className="text-[24px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{r.value}</p>
-                    <p className="mt-2 text-[14px] text-white/70">{r.label}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 text-[12px] leading-relaxed text-white/45">Results vary by property and set-up.</p>
-            </div>
-          </div>
-
-          <ol className="relative grid grid-cols-1 gap-8 border-t border-white/15 pt-10 md:grid-cols-3 md:gap-0">
-            <span aria-hidden className="absolute left-0 right-[33%] top-[46px] hidden h-px bg-white/20 md:block" />
-            {trevoJourney.map((j, i) => (
-              <li key={j.place} className="relative md:pr-8">
-                <span
-                  aria-hidden
-                  className={`relative z-10 block h-3 w-3 rounded-full ring-4 ring-ink ${i === trevoJourney.length - 1 ? "bg-macro" : "bg-white"}`}
-                />
-                <h3 className="mt-5 text-[17px] font-medium text-white">{j.place}</h3>
-                <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-white/60">{j.text}</p>
+      {/* 6. The four kiosks */}
+      <section className={`border-t border-ht-stone bg-white ${section}`}>
+        <div className={wrap}>
+          <h2 className={h2}>Four kiosks. Different ways to welcome guests.</h2>
+          <ul className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            {trevoModels.map((m) => (
+              <li key={m.name}>
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[2px] bg-ht-stone">
+                  <Image src={m.image.src} alt={m.image.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px" className="object-cover" />
+                </div>
+                <h3 className={`mt-4 ${h3}`}>
+                  Trevo {m.name}: {m.title.charAt(0).toLowerCase() + m.title.slice(1)}
+                </h3>
+                <p className={`mt-2 ${blockText}`}>{m.description}</p>
               </li>
             ))}
-          </ol>
-
-          <div className="mt-14 border-t border-white/15 pt-8">
-            <p className="text-[11px] font-medium uppercase tracking-wide2 text-white/50">Hotels using Trevo include</p>
-            <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-[15px] text-white/85 md:text-[17px]">
-              {trevoHotels.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-            <p className="mt-8 text-[12px] text-white/40">
-              Figures and hotel names supplied by Trevo; Fullerton figure as cited by the Singapore Tourism Board.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 04 Range */}
-      <section className="hairline-t bg-paper">
-        <div className="shell py-20 md:py-28">
-          <SectionHead eyebrow="The Trevo range" title="Four kiosks. Different ways to welcome guests." />
-          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
-            {trevoModels.map((m) => (
-              <article key={m.name} className="flex flex-col overflow-hidden rounded-xl border border-hairline bg-canvas">
-                <div className="relative aspect-[16/10] bg-paper">
-                  <Image
-                    src={m.image.src}
-                    alt={m.image.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 640px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6 lg:p-8">
-                  <p className="text-[12px] font-semibold uppercase tracking-wide2 text-macro">Trevo {m.name}</p>
-                  <h3 className="mt-2 text-xl font-medium tracking-tight text-ink">{m.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-graphite">{m.description}</p>
-                  <p className="mt-auto pt-4 text-[13px] leading-relaxed text-muted">{m.bestFor}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="mt-10 text-[15px] text-graphite">
-            Not sure which fits your lobby?{" "}
-            <a href="#contact" className="font-medium text-ink underline underline-offset-4">
+          </ul>
+          <p className={`mt-10 ${body}`}>
+            Not sure which fits your reception?{" "}
+            <a href="#contact" className={textLink}>
               We&rsquo;ll talk you through the options.
             </a>
           </p>
         </div>
       </section>
 
-      {/* 05 Implementation */}
-      <section className="bg-canvas">
-        <div className="shell py-20 md:py-28">
-          <SectionHead eyebrow="Implementation" title="Technology that fits the hotel you already run." />
-          <div className="mt-14 grid grid-cols-1 gap-12 border-t border-hairline pt-10 lg:grid-cols-2 lg:gap-20">
+      {/* 7. Technology, security and updates */}
+      <section className={`border-t border-ht-stone bg-white ${section}`}>
+        <div className={wrap}>
+          <h2 className={h2}>Designed for the hotel you already run.</h2>
+          <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-10">
             <div>
-              <h3 className="text-[17px] font-medium text-ink">System compatibility</h3>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-                Your hotel already has a property management system, room locks
-                and payment arrangements. Trevo&rsquo;s integration partners
-                include:
+              <h3 className={h3}>Works with your systems</h3>
+              <p className={`mt-3 ${blockText}`}>
+                Your hotel already has a property management system, room locks and payment arrangements.
+                Trevo&rsquo;s integration partners include {trevoIntegrations.slice(0, -1).join(", ")} and{" "}
+                {trevoIntegrations[trevoIntegrations.length - 1]}.
               </p>
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {trevoIntegrations.map((i) => (
-                  <li key={i} className="rounded-md border border-hairline bg-paper px-3 py-1.5 text-[13px] text-graphite">
-                    {i}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 max-w-xl text-[13px] leading-relaxed text-faint">
-                Tell us which PMS, door locks and payment systems your hotel
-                uses. We&rsquo;ll review compatibility and the available
-                integration options before recommending a Trevo configuration.
+              <p className={`mt-3 ${small}`}>
+                Tell us which systems you use and we&rsquo;ll review compatibility before recommending a
+                configuration.
               </p>
             </div>
             <div>
-              <h3 className="text-[17px] font-medium text-ink">Your UK partner</h3>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-                MacroKinetic MediaTech Limited is a London-based hotel technology
-                company and Trevo&rsquo;s authorised partner for the UK and
-                Europe. We supply Trevo hotel self check-in kiosks and work with
-                UK hotels on kiosk selection, lobby layout, installation and
-                local support, whether you run a boutique hotel or several
-                properties.
-              </p>
-              <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-hairline bg-hairline text-[13px] text-graphite">
-                {["Arrival review", "Kiosk selection", "Installation", "Local UK support"].map((t) => (
-                  <li key={t} className="bg-canvas px-4 py-3">{t}</li>
-                ))}
-              </ul>
-              <p className="mt-6 text-[14px] text-muted">
-                UK team:{" "}
-                <a href={`mailto:${company.salesEmail}?subject=Trevo%20self%20check-in%20for%20our%20hotel`} className="text-ink underline underline-offset-4">
-                  {company.salesEmail}
-                </a>
-                {"  ·  "}
-                <a href={company.domains.trevo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">
-                  About Trevo ↗
-                </a>
+              <h3 className={h3}>A system that continues to evolve.</h3>
+              <p className={`mt-3 ${blockText}`}>
+                Trevo continues to develop and update its software after installation. Your hotel benefits from an
+                actively maintained platform, supported locally by MacroKinetic.
               </p>
             </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* 06 Resources */}
-      <section id="downloads" className="scroll-mt-28 hairline-t bg-paper">
-        <div className="shell py-20 md:py-28">
-          <SectionHead eyebrow="Resources" title="Find the right introduction for your property." />
-          <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-[1.1fr_1fr]">
-            <a
-              href={featured.href}
-              target="_blank"
-              rel="noopener"
-              className="group flex flex-col overflow-hidden rounded-xl border border-hairline bg-canvas transition-colors hover:border-hairline-strong"
-            >
-              <div className="relative aspect-video bg-ink">
-                <Image src={coverOf(featured.href)} alt="" fill sizes="(max-width: 1024px) 100vw, 680px" className="object-cover" />
-              </div>
-              <div className="flex flex-1 flex-col p-6 lg:p-8">
-                <p className="text-[12px] font-semibold uppercase tracking-wide2 text-macro">Full introduction</p>
-                <h3 className="mt-2 text-xl font-medium tracking-tight text-ink">{featured.title}</h3>
-                <p className="mt-2 text-[15px] text-muted">The Trevo range, the guest journey and local UK support.</p>
-                <div className="mt-auto flex items-center justify-between pt-6 text-[13px]">
-                  <span className="text-faint">{pdfMeta(featured.href)}</span>
-                  <span className="font-medium text-ink underline-offset-4 group-hover:underline">View PDF →</span>
-                </div>
-              </div>
-            </a>
-            <ul className="grid grid-cols-1 gap-3">
-              {guides.map((g) => (
-                <li key={g.href}>
-                  <a
-                    href={g.href}
-                    target="_blank"
-                    rel="noopener"
-                    title={`${g.title} (PDF)`}
-                    className="group flex h-full items-center gap-5 rounded-xl border border-hairline bg-canvas p-3 pr-5 transition-colors hover:border-hairline-strong"
-                  >
-                    <div className="relative aspect-video w-28 flex-shrink-0 overflow-hidden rounded-md bg-ink sm:w-36">
-                      <Image src={coverOf(g.href)} alt="" fill sizes="144px" className="object-cover" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-[15px] font-medium text-ink">{g.title}</h3>
-                      <p className="mt-1 hidden text-[13px] text-muted sm:block">{g.text}</p>
-                      <p className="mt-1 text-[12px] text-faint">{pdfMeta(g.href)}</p>
-                    </div>
-                    <span aria-hidden className="text-[16px] text-faint transition-colors group-hover:text-ink">↓</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div>
+              <h3 className={h3}>Guest privacy, built into the system.</h3>
+              <p className={`mt-3 ${blockText}`}>
+                Each guest&rsquo;s record is isolated and protected by encryption and strict access controls. Trevo
+                holds ISO 27001 certification, with dedicated cloud environments for UK deployments.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 07 FAQ */}
-      {trevoFaq && (
-        <section className="bg-canvas">
-          <div className="shell grid grid-cols-1 gap-8 py-20 md:py-28 lg:grid-cols-[0.36fr_0.64fr] lg:gap-16">
-            <div>
-              <SectionHead eyebrow="FAQ" title="Questions hotels ask." />
-              <p className="mt-6 max-w-xs text-[15px] leading-relaxed text-muted">
-                From system compatibility to guest registration and local
-                support.
-              </p>
-            </div>
-            <div className="border-b border-hairline">
-              {trevoFaq.items.map(({ q, a }) => (
-                <details key={q} className="group border-t border-hairline">
-                  <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between py-5 text-[16px] font-medium text-ink [&::-webkit-details-marker]:hidden">
-                    <h3 className="font-medium">{q}</h3>
-                    <span className="ml-6 flex-shrink-0 text-lg leading-none text-faint transition-transform duration-200 ease-editorial group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <p className="pb-6 pr-10 text-[15px] leading-7 text-muted">{a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 08 Engineering reference */}
-      <section className="hairline-t bg-canvas">
-        <div className="shell py-16 md:py-20">
-          <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
-            <div className="overflow-hidden rounded-xl bg-paper md:col-span-4">
-              <Image
-                src="/references/hkia/kiosk-visitors.jpg"
-                alt="Visitors using a MacroKinetic customer service kiosk at Hong Kong International Airport"
-                width={2560}
-                height={1920}
-                sizes="(max-width: 768px) 100vw, 420px"
-                className="aspect-[4/3] h-auto w-full object-cover"
-              />
-            </div>
-            <div className="md:col-span-8 md:pl-6">
-              <p className="eyebrow">MacroKinetic engineering experience</p>
-              <h3 className="mt-3 text-xl font-medium tracking-tight text-ink md:text-2xl">
-                MacroKinetic group engineering experience since 2008.
-              </h3>
-              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
-                Our Hong Kong company, MacroKinetic Technology Consulting
-                Limited, designed and developed the Intelligent Customer Service
-                Counters at Hong Kong International Airport together with NEC.
-                48 units are live, with more planned.
-              </p>
-              <p className="mt-2 text-[12px] text-faint">
-                A MacroKinetic engineering reference, not a Trevo hotel deployment.
-              </p>
-              <Link href="/references/hkia" className="mt-4 inline-flex text-[14px] font-medium text-ink underline-offset-4 hover:underline">
-                See the airport project →
+      {/* 8. UK technology partner */}
+      <section className={`bg-ht-lime ${section}`}>
+        <div className={`${wrap} grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16`}>
+          <h2 className={h2}>Your UK technology partner.</h2>
+          <div className={`max-w-2xl space-y-4 ${body}`}>
+            <p>{trevoRelationship}</p>
+            <p>
+              We help UK hotels choose the right kiosk, plan the reception layout, install the equipment and look after
+              it afterwards, whether you run a boutique hotel or several properties.
+            </p>
+            <p className={small}>
+              Our Hong Kong company has engineered self-service kiosks since 2008, including the customer service
+              counters at Hong Kong International Airport.{" "}
+              <Link href="/references/hkia" className={textLink}>
+                The airport project
               </Link>
-            </div>
+            </p>
           </div>
         </div>
       </section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
+      {/* 9. Brochures */}
+      <section id="downloads" className={`scroll-mt-24 bg-white ${section}`}>
+        <div className={`${wrap} grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16`}>
+          <div>
+            <h2 className={h2}>Find the right introduction for your property.</h2>
+            <a href={featured.href} target="_blank" rel="noopener" className={`mt-6 ${btnSecondary}`}>
+              Download {featured.title}
+            </a>
+            <p className={`mt-3 ${small}`}>{pdfMeta(featured.href)}</p>
+          </div>
+          <ul className="border-b border-ht-stone">
+            {guides.map((g) => (
+              <li key={g.href} className="border-t border-ht-stone">
+                <a
+                  href={g.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="group flex min-h-[56px] items-center justify-between gap-6 py-3"
+                >
+                  <span>
+                    <span className="block text-[17px] font-semibold text-ht-char group-hover:text-ht-green group-hover:underline group-hover:underline-offset-4">
+                      {g.title}
+                    </span>
+                    <span className="block text-[15px] text-ht-muted">{g.text}</span>
+                  </span>
+                  <span className="shrink-0 text-[14px] text-ht-muted">{pdfMeta(g.href)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 10. FAQ — four groups, each an accordion of questions */}
+      <section className={`border-t border-ht-stone bg-white ${section}`}>
+        <div className={`${wrap} grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16`}>
+          <h2 className={h2}>Questions hotels ask.</h2>
+          <div className="border-b border-ht-stone">
+            {hotelsFaqGroups.map((g) => (
+              <details key={g.heading} className="group/g border-t border-ht-stone">
+                <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-6 py-4 hover:text-ht-green [&::-webkit-details-marker]:hidden">
+                  <h3 className="font-hserif text-[20px] leading-snug md:text-[21px]">{g.heading}</h3>
+                  <span aria-hidden className="text-[22px] leading-none text-ht-brass transition-transform group-open/g:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <div className="pb-4">
+                  {g.items.map(({ q, a }) => (
+                    <details key={q} className="group/q border-t border-ht-stone/70 first:border-t-0">
+                      <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-6 py-3 text-[17px] font-semibold hover:text-ht-green [&::-webkit-details-marker]:hidden">
+                        <h4 className="font-semibold">{q}</h4>
+                        <span aria-hidden className="text-[18px] leading-none text-ht-muted transition-transform group-open/q:rotate-45">
+                          +
+                        </span>
+                      </summary>
+                      <p className={`pb-5 pr-8 ${body}`}>{a}</p>
+                    </details>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <JsonLd data={breadcrumbSchema([{ name: "Hotels", path: "/hotels" }])} />
-    </>
+    </div>
   );
 }

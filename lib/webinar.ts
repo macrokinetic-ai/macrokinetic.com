@@ -3,8 +3,9 @@
 // depends on this config and the current time:
 //   1. Before eventEnd:                            registration banner (Eventbrite).
 //   2. After eventEnd, no video and no recording:  "recording coming soon".
-//   3. After eventEnd, fullRecordingUrl set:       poster image linking out to the
-//      full recording, plus the URL in full.
+//   3. After eventEnd, fullRecordingUrl set and no highlightVideo: a compact
+//      one-line strip on /hotels linking out to the recording (the event page
+//      shows the poster still linking out to it).
 //   4. After eventEnd, highlightVideo set:         self-hosted MP4 highlight + caption,
 //      and a "Watch the full recording" link if fullRecordingUrl is set.
 //
