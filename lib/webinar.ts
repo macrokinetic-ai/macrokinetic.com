@@ -38,8 +38,8 @@ export const webinar: WebinarConfig = {
   eventEnd: "2026-12-10T12:15:00Z",
   eventbriteUrl: "https://www.eventbrite.co.uk/e/2004670110264",
   highlightVideo: null,
-  poster: "/hotels/webinar-hospitality-ai-recording.webp",
-  posterAlt: "Hospitality in the Age of AI webinar recording – Trevo",
+  poster: "/images/webinar/2026-12-10-cover.jpg",
+  posterAlt: "Maxim Tint, founder and CEO of Trevo, presenting at Hospitality in the Age of AI, 10 December 2026",
   fullRecordingUrl: "https://youtu.be/nci-IJrWK-Q",
   highlightCaption:
     "Highlights from Hospitality in the Age of AI, a free online session hosted by Trevo on 10 December 2026.",
