@@ -344,3 +344,18 @@ manual Editor/Velo work.
 - [x] Three Wix-hosted reference photos rehosted and optimised (ChatGPT settings)
 - [x] Old WordPress paths (/wp-content etc.) 301 to the new site (verified on preview)
 - [ ] Benny: ICO data protection fee check; confirm transfer safeguards (IDTA/Addendum) with HK company, Trevo, Horion
+
+---
+
+## /hotels British hospitality redesign (2026-12-13, branch feat/hotels-british-redesign)
+
+Brief: design + copy agreed by Claude (PM) and ChatGPT; implement as given, preview only (no merge).
+
+- [x] Branch from origin/main
+- [x] Page-scoped fonts (Libre Baskerville / Source Sans 3) + `ht-*` palette
+- [x] Webinar slot: one-line recording strip when fullRecordingUrl set and no highlight
+- [x] Hero from a real M Hotel video frame (public/hotels/hero-m-hotel.jpg/.webp, 3 candidates in review/)
+- [x] Sections 3–10 rebuilt; FAQ in 4 groups (+5 new questions), FAQ JSON-LD from the groups
+- [x] Contact section: hotels variant (no eyebrows, green button)
+- [x] 12 hotel logos (official / upscaled) + logos-compare.png
+- [x] npm run build, push, PR, preview checks (screenshots, 320px, tap targets, Lighthouse a11y ≥ 95)
