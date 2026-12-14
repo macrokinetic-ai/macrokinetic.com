@@ -770,6 +770,11 @@ export const trevoGuides: { title: string; text: string; href: string }[] = [
 export const trevoRelationship =
   "MacroKinetic is Trevo's authorised partner for the UK and Europe, providing sales, installation and local support from London.";
 
+// UK news line under the /hotels hero. Wording fixed by Benny (Dec 2026): no
+// hotel name, no Millennium logo, no other claims. Same fact in public/llms.txt.
+export const trevoUkNews =
+  "Coming in January 2027: Trevo self check-in kiosks installed at a Millennium Hotels property in London.";
+
 // Hotel logos from slide 4 of the Trevo deck (Aug 2026), shown in original
 // colours. Official/Wikimedia files where they match the deck, otherwise 4x
 // Real-ESRGAN upscales of the deck image (sources: hotel-logos-src/SOURCES.md).
