@@ -847,8 +847,8 @@ export const hospitalityAiEvent = {
     bio: "Maxim Tint is the founder and CEO of trevo.ai, an AI platform transforming hotel guest experiences through multimodal AI, computer vision and generative content. Over the past 12 years, he has helped hospitality businesses deploy technology that improves productivity and personalizes the guest experience, supporting more than 40,000 hotel rooms across eight countries. Maxim began his career building business intelligence and data warehousing systems as a founding member of a software company later acquired by NTT DATA.",
   },
   guestSpeaker: {
-    name: "Samuel Salvage",
-    role: "Founder & CEO, Neptune Growth Partners",
+    name: "Dean Whitby",
+    role: "Tenacious AI Marketing Global",
   },
   qaNote:
     "Live Q&A: Benny Chan, Trevo's authorised partner for the UK and Europe, will join the speakers to answer questions in the final 15 minutes.",
