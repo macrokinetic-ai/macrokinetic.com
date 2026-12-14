@@ -128,6 +128,56 @@ export default function ConsultPanel() {
     return () => document.removeEventListener("keydown", onKey);
   }, [visible]);
 
+  // Vercel's preview toolbar (<vercel-live-feedback>, preview deploys only) floats a
+  // round button on the screen edge. Hide it while the card/sheet is open; while only
+  // the 64px mobile bar shows, lift it so it sits ≥12px above the bar. No-op in production.
+  useEffect(() => {
+    const mode = !visible ? "none" : desktop || expanded ? "hide" : "bar";
+    let host: HTMLElement | null = null;
+    let origPos = "";
+    let raf = 0;
+    const reset = () => {
+      if (!host) return;
+      host.style.visibility = "";
+      host.style.transform = "";
+      host.style.position = origPos;
+    };
+    const apply = () => {
+      const el = document.querySelector<HTMLElement>("vercel-live-feedback");
+      if (!el) return;
+      if (el !== host) {
+        host = el;
+        origPos = el.style.position;
+      }
+      reset();
+      if (mode === "hide") el.style.visibility = "hidden";
+      if (mode !== "bar") return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        // Closed shadow root: find the button's lowest pixel inside the bar zone by hit-testing.
+        const zoneTop = window.innerHeight - 64 - 12;
+        let lowest = -1;
+        for (let y = zoneTop; y < window.innerHeight; y += 4)
+          for (let x = 0; x < window.innerWidth; x += 4) if (document.elementFromPoint(x, y) === el) lowest = y;
+        if (lowest < 0) return;
+        el.style.position = "fixed"; // keep the button viewport-anchored once transformed
+        el.style.transform = `translateY(-${lowest + 4 - zoneTop}px)`;
+      });
+    };
+    apply();
+    const mo = new MutationObserver(() => {
+      if (!host || !host.isConnected) apply();
+    });
+    mo.observe(document.body, { childList: true });
+    window.addEventListener("resize", apply);
+    return () => {
+      cancelAnimationFrame(raf);
+      mo.disconnect();
+      window.removeEventListener("resize", apply);
+      reset();
+    };
+  }, [visible, desktop, expanded]);
+
   // Opening the mobile sheet moves focus to the first field.
   useEffect(() => {
     if (expanded) nameRef.current?.focus();
