@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
+import type { EnquiryType } from "@/lib/enquiry-types";
 
 type State = "idle" | "loading" | "success" | "error";
 
@@ -23,10 +24,13 @@ export default function ContactForm({
   contactEmail,
   submitLabel = "Send Enquiry",
   hotels = false,
+  enquiryType,
 }: {
   contactEmail: string;
   submitLabel?: string;
   hotels?: boolean;
+  /** Fixed enquiry type this form sends; routes the notification (lib/enquiry-types). */
+  enquiryType: EnquiryType;
 }) {
   const labelClass = hotels ? labelHotels : labelDefault;
   const inputClass = hotels
@@ -87,7 +91,12 @@ export default function ContactForm({
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...fields, turnstileToken: token }),
+        body: JSON.stringify({
+          ...fields,
+          type: enquiryType,
+          page: window.location.href,
+          turnstileToken: token,
+        }),
       });
 
       const data = (await res.json()) as { error?: string };
