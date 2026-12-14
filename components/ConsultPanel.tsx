@@ -135,12 +135,26 @@ export default function ConsultPanel() {
     const mode = !visible ? "none" : desktop || expanded ? "hide" : "bar";
     let host: HTMLElement | null = null;
     let origPos = "";
-    let raf = 0;
+    let lift = 0;
     const reset = () => {
       if (!host) return;
+      lift = 0;
       host.style.visibility = "";
       host.style.transform = "";
       host.style.position = origPos;
+    };
+    // Closed shadow root, and the toolbar draws (and can be dragged) on its own schedule:
+    // hit-test the bar zone and only ever lift further, so there is no flicker.
+    const liftClear = () => {
+      if (!host?.isConnected) return;
+      const zoneTop = window.innerHeight - 64 - 12;
+      let lowest = -1;
+      for (let y = zoneTop; y < window.innerHeight; y += 4)
+        for (let x = 0; x < window.innerWidth; x += 4) if (document.elementFromPoint(x, y) === host) lowest = y;
+      if (lowest < 0) return;
+      lift += lowest + 4 - zoneTop;
+      host.style.position = "fixed"; // keep the button viewport-anchored once transformed
+      host.style.transform = `translateY(-${lift}px)`;
     };
     const apply = () => {
       const el = document.querySelector<HTMLElement>("vercel-live-feedback");
@@ -151,18 +165,7 @@ export default function ConsultPanel() {
       }
       reset();
       if (mode === "hide") el.style.visibility = "hidden";
-      if (mode !== "bar") return;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        // Closed shadow root: find the button's lowest pixel inside the bar zone by hit-testing.
-        const zoneTop = window.innerHeight - 64 - 12;
-        let lowest = -1;
-        for (let y = zoneTop; y < window.innerHeight; y += 4)
-          for (let x = 0; x < window.innerWidth; x += 4) if (document.elementFromPoint(x, y) === el) lowest = y;
-        if (lowest < 0) return;
-        el.style.position = "fixed"; // keep the button viewport-anchored once transformed
-        el.style.transform = `translateY(-${lowest + 4 - zoneTop}px)`;
-      });
+      if (mode === "bar") liftClear();
     };
     apply();
     const mo = new MutationObserver(() => {
@@ -170,12 +173,11 @@ export default function ConsultPanel() {
     });
     mo.observe(document.body, { childList: true });
     window.addEventListener("resize", apply);
-    document.addEventListener("pointerup", apply); // re-check after the toolbar is dragged
+    const timer = mode === "bar" ? window.setInterval(liftClear, 1000) : 0;
     return () => {
-      cancelAnimationFrame(raf);
+      clearInterval(timer);
       mo.disconnect();
       window.removeEventListener("resize", apply);
-      document.removeEventListener("pointerup", apply);
       reset();
     };
   }, [visible, desktop, expanded]);
