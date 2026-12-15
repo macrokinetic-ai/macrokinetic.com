@@ -106,23 +106,12 @@ function recipientsFor(type: EnquiryTypeConfig): string[] {
 }
 
 // Sending: Resend (transactional) when RESEND_API_KEY and MAIL_FROM are set, so
-// notifications arrive as incoming mail. Otherwise the old Gmail SMTP login, which
-// Gmail treats as mail sent to yourself (filed in Sent, not reliably in Inbox).
-// From comes only from env (MAIL_FROM / SMTP_FROM).
-function mailer(): ((m: Mail) => Promise<void>) | null {
-  const { RESEND_API_KEY, MAIL_FROM } = process.env;
-  if (RESEND_API_KEY && MAIL_FROM) {
-    const from = MAIL_FROM;
-    return async (m) => {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: m.to, subject: m.subject, html: m.html, ...(m.replyTo ? { reply_to: m.replyTo } : {}) }),
-      });
-      if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
-    };
-  }
-  const { SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
+// notifications arrive as incoming mail. If Resend is not set up or rejects a send
+// (e.g. domain not yet verified), the old Gmail SMTP login is used so no enquiry is
+// lost — but Gmail treats that as mail sent to yourself (filed in Sent, not reliably
+// in Inbox). From comes only from env (MAIL_FROM / SMTP_FROM).
+function smtpSender(): ((m: Mail) => Promise<void>) | null {
+  const { SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM, MAIL_FROM } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
   const transporter = nodemailer.createTransport({
     host: SMTP_HOST,
@@ -133,6 +122,29 @@ function mailer(): ((m: Mail) => Promise<void>) | null {
   const from = SMTP_FROM || MAIL_FROM || SMTP_USER;
   return async (m) => {
     await transporter.sendMail({ from, to: m.to, replyTo: m.replyTo, subject: m.subject, html: m.html });
+  };
+}
+
+function mailer(): ((m: Mail) => Promise<void>) | null {
+  const { RESEND_API_KEY, MAIL_FROM } = process.env;
+  const smtp = smtpSender();
+  if (!RESEND_API_KEY || !MAIL_FROM) return smtp;
+  return async (m) => {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: MAIL_FROM, to: m.to, subject: m.subject, html: m.html, ...(m.replyTo ? { reply_to: m.replyTo } : {}) }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { id?: string; name?: string; message?: string };
+      if (!res.ok) throw new Error(`Resend ${res.status} ${data.name ?? ""}: ${(data.message ?? "").slice(0, 200)}`);
+      console.info(`[contact] Resend accepted id=${data.id} subject="${m.subject}"`);
+    } catch (err) {
+      if (!smtp) throw err;
+      console.error("[contact] Resend failed, falling back to SMTP:", (err as Error).message);
+      await smtp(m);
+      console.info(`[contact] Sent via SMTP fallback subject="${m.subject}"`);
+    }
   };
 }
 
