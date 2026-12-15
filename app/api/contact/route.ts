@@ -92,13 +92,27 @@ function cleanPage(raw: unknown): string {
 
 type Mail = { to: string[]; replyTo?: string; subject: string; html: string };
 
-// Sending: Resend (transactional, From enquiry@macrokinetic.com) when RESEND_API_KEY is
-// set, so notifications arrive as incoming mail. Otherwise the old Gmail SMTP login,
-// which Gmail treats as mail Benny sent himself (filed in Sent, not reliably in Inbox).
+const EMAIL_RE = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+const emailList = (v: string | undefined) =>
+  (v ?? "").split(",").map((s) => s.trim()).filter((s) => EMAIL_RE.test(s));
+
+// Recipients live only in env vars (ENQUIRY_TO_HOTEL / ENQUIRY_TO_GENERAL, fallback
+// ENQUIRY_FALLBACK_TO); the code holds no addresses.
+function recipientsFor(type: EnquiryTypeConfig): string[] {
+  const list = emailList(process.env[type.recipientsEnv]);
+  if (list.length) return list;
+  console.warn(`[contact] ${type.recipientsEnv} missing or empty — using ENQUIRY_FALLBACK_TO`);
+  return emailList(process.env.ENQUIRY_FALLBACK_TO);
+}
+
+// Sending: Resend (transactional) when RESEND_API_KEY and MAIL_FROM are set, so
+// notifications arrive as incoming mail. Otherwise the old Gmail SMTP login, which
+// Gmail treats as mail sent to yourself (filed in Sent, not reliably in Inbox).
+// From comes only from env (MAIL_FROM / SMTP_FROM).
 function mailer(): ((m: Mail) => Promise<void>) | null {
   const { RESEND_API_KEY, MAIL_FROM } = process.env;
-  if (RESEND_API_KEY) {
-    const from = MAIL_FROM || `MacroKinetic Website <${site.enquiryEmail}>`;
+  if (RESEND_API_KEY && MAIL_FROM) {
+    const from = MAIL_FROM;
     return async (m) => {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -116,7 +130,7 @@ function mailer(): ((m: Mail) => Promise<void>) | null {
     secure: SMTP_SECURE === "true",
     auth: { user: SMTP_USER, pass: SMTP_PASS },
   });
-  const from = SMTP_FROM || site.enquiryEmail;
+  const from = SMTP_FROM || MAIL_FROM || SMTP_USER;
   return async (m) => {
     await transporter.sendMail({ from, to: m.to, replyTo: m.replyTo, subject: m.subject, html: m.html });
   };
@@ -165,7 +179,9 @@ export async function POST(request: NextRequest) {
     }
 
     const send = mailer();
-    if (!send) {
+    const to = recipientsFor(type);
+    if (!send || !to.length) {
+      if (!to.length) console.error("[contact] No recipients: set ENQUIRY_TO_* or ENQUIRY_FALLBACK_TO");
       console.warn("[contact] No mail sender configured — skipping email delivery");
       return NextResponse.json(
         {
@@ -180,7 +196,7 @@ export async function POST(request: NextRequest) {
     const subject = `[${type.label}] ${oneLine(name)}${company.trim() ? `, ${oneLine(company)}` : ""}`;
 
     await send({
-      to: type.recipients,
+      to,
       replyTo: email,
       subject,
       html: enquiryHtml(type.label, page, name, email, company, message, source),

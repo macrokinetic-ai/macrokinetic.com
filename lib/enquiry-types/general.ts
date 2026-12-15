@@ -3,7 +3,7 @@ import type { EnquiryTypeConfig } from "./types";
 // Every other form on the site, and the fallback for a missing or unknown type.
 const general: EnquiryTypeConfig = {
   label: "MacroKinetic – General enquiry",
-  recipients: ["accounts@macrokinetic.com"],
+  recipientsEnv: "ENQUIRY_TO_GENERAL",
   confirmation: {
     greeting: "Thank you, {name}.",
     subject: "We've received your MacroKinetic enquiry",

@@ -1,5 +1,5 @@
 // Enquiry types: every form sends one fixed key; /api/contact routes by it.
-// Recipients live in one file per type.
+// One config file per type; recipients come from the env var each type names.
 import hotelConsultation from "./hotel-consultation";
 import hotelDemo from "./hotel-demo";
 import general from "./general";

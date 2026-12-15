@@ -3,7 +3,7 @@ import type { EnquiryTypeConfig } from "./types";
 // /hotels floating panel and /hotels bottom form.
 const hotelConsultation: EnquiryTypeConfig = {
   label: "Hotel – Free consultation",
-  recipients: ["accounts@macrokinetic.com", "jd@trevo.ai", "benny@trevo.ai"],
+  recipientsEnv: "ENQUIRY_TO_HOTEL",
   confirmation: {
     greeting: "Hello {name},",
     subject: "We've received your free consultation request",
