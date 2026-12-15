@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { getConsent } from "./CookieConsentBanner";
 import { company } from "@/lib/content";
+import type { EnquiryType } from "@/lib/enquiry-types";
 
 // /hotels only: floating "Book a free consultation" panel.
 // Desktop (≥768px): fixed card, bottom right. Mobile: fixed bottom bar that
@@ -221,6 +222,8 @@ export default function ConsultPanel() {
           company: fields.hotel,
           message: MESSAGE,
           source: SOURCE,
+          type: "hotel-consultation" satisfies EnquiryType,
+          page: window.location.href,
           turnstileToken: token,
         }),
       });

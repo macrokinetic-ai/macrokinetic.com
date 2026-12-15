@@ -65,7 +65,7 @@ export default function ContactSection({ email }: { email?: string }) {
 
         {/* Right — form */}
         <div className="md:col-span-8 md:pl-10 md:hairline-x">
-          <ContactForm contactEmail={directEmail} submitLabel={text.submit} />
+          <ContactForm contactEmail={directEmail} submitLabel={text.submit} enquiryType="general" />
         </div>
       </div>
     </section>
@@ -89,7 +89,7 @@ function HotelsContact({ directEmail, text }: { directEmail: string; text: (type
           </p>
         </div>
         <div className="md:col-span-7">
-          <ContactForm contactEmail={directEmail} submitLabel={text.submit} hotels />
+          <ContactForm contactEmail={directEmail} submitLabel={text.submit} hotels enquiryType="hotel-consultation" />
         </div>
       </div>
     </section>
