@@ -16,9 +16,9 @@ import {
 } from "@/lib/content";
 
 const PAGE_URL = `${company.siteUrl}/education`;
-const TITLE = "Education Technology — PonyABC | MacroKinetic";
+const TITLE = "PonyABC: Nursery Rhymes, Free Printables & Early Learning | MacroKinetic";
 const DESCRIPTION =
-  "Explore MacroKinetic's early-years education work through PonyABC: talking pens, multilingual books, nursery resources, sensory learning and partnerships.";
+  "PonyABC is a London children's brand by MacroKinetic. Pony and friends make nursery rhymes, songs and free printables for ages 2 to 5, plus talking pens in eight languages.";
 const HERO = "https://ponyabc.co.uk/cdn/shop/files/pa-b-sensory-bg.png";
 const MAIL = `mailto:${PONYABC_EMAIL}?subject=${encodeURIComponent("Education partnership enquiry")}`;
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -45,6 +45,7 @@ const schema = {
       "@id": `${PAGE_URL}#ponyabc`,
       name: "PonyABC",
       slogan: "Learn and Play",
+      description: DESCRIPTION,
       url: "https://www.ponyabc.co.uk",
       sameAs: [PONYABC_YOUTUBE],
     },
@@ -101,10 +102,10 @@ export default function EducationPage() {
             </p>
             <p>
               Today, we bring that engineering experience into early-years
-              education through PonyABC, a London-designed learning brand of
-              MacroKinetic MediaTech Limited — combining interactive hardware,
-              multilingual content and playful learning for nurseries and young
-              children.
+              education through PonyABC, the London children&apos;s brand of
+              MacroKinetic MediaTech Limited. Pony and friends make nursery
+              rhymes, songs and free printables for ages 2 to 5, plus talking
+              pens and books in several languages.
             </p>
           </div>
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -177,7 +178,7 @@ export default function EducationPage() {
             <SectionHead eyebrow="Free resources" title="Free resources for early-years settings." />
             <div className="mt-6 space-y-4 text-[16px] leading-relaxed text-graphite">
               <p>
-                PonyABC offers more than 30 free printable teaching packs for
+                PonyABC offers more than 140 free printable teaching packs for
                 ages 2–5, covering early learning, feelings, daily routines and
                 the world around us — from Colours and Numbers 1 to 10 to
                 Feelings and Emotions, Calm Corner, People Who Help Us and Wash
@@ -185,8 +186,8 @@ export default function EducationPage() {
               </p>
               <p>
                 Each pack includes A4 teaching cards, smaller activity cards,
-                activity sheets and an A3 poster. The resources are also
-                published on Tes, and new topics are added regularly.
+                activity sheets and an A3 poster. Many are also published on Tes,
+                and new topics are added regularly.
               </p>
               <a href={PONYABC_NURSERIES} {...ext} className={`inline-block ${btnLight}`}>
                 Browse free nursery resources ↗

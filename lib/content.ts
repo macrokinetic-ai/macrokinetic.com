@@ -919,8 +919,9 @@ export const eduPartners = [
 
 export const eduFaq: { q: string; a: string }[] = [
   { q: "What is MacroKinetic's role in education?", a: "MacroKinetic brings its experience in interactive systems, connected hardware and digital technology into early-years education through PonyABC, a brand of its London company, MacroKinetic MediaTech Limited." },
+  { q: "What is PonyABC?", a: "PonyABC is a London children's brand run by MacroKinetic MediaTech Limited. Pony and friends make nursery rhymes, songs, videos and free printables for ages 2 to 5, along with talking pens, cards and books in several languages. The motto is Learn and Play." },
   { q: "What does PonyABC offer?", a: "PonyABC develops multilingual talking pens and learning cards, interactive books, sensory colour learning technology, UK-made 3D-printed toys, nursery songs, learning videos and free teaching resources. Some products, including the Sensory Colour Learning System, are still in development." },
-  { q: "Are PonyABC's nursery teaching resources free?", a: "Yes. PonyABC provides more than 30 free printable teaching packs for ages 2–5, also available on Tes. New topics are released regularly." },
+  { q: "Are PonyABC's nursery teaching resources free?", a: "Yes. PonyABC provides more than 140 free printable teaching packs for ages 2–5, and many are also on Tes. New topics are released regularly." },
   { q: "Can organisations collaborate with MacroKinetic on education projects?", a: "Yes. We welcome discussions with nursery groups, universities and researchers, SEN specialists, education distributors, technology partners and Chinese schools developing learning materials. Contact marketing@ponyabc.co.uk." },
 ];
 
